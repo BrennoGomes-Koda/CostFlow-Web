@@ -1,45 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}CostFlow{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
-    <aside class="sidebar">
-        <a class="brand" href="{{ url_for('home') }}">
-            <span class="brand-mark">C</span>
-            <span>CostFlow</span>
-        </a>
-
-        <nav class="nav">
-            <a class="nav-item {% if active_page == 'home' %}active{% endif %}" href="{{ url_for('home') }}">
-                <span class="nav-icon">⌂</span> Home
-            </a>
-            <a class="nav-item {% if active_page == 'importacoes' %}active{% endif %}" href="{{ url_for('imports.index') }}">
-                <span class="nav-icon">⇧</span> Importações
-            </a>
-            <a class="nav-item" href="#"><span class="nav-icon">▤</span> Notas</a>
-            <a class="nav-item" href="#"><span class="nav-icon">⇄</span> Delegação</a>
-            <a class="nav-item" href="#"><span class="nav-icon">N</span> NPC</a>
-            <a class="nav-item" href="#"><span class="nav-icon">E</span> EC</a>
-            <a class="nav-item" href="#"><span class="nav-icon">✓</span> Aprovação</a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <div class="env-dot"></div>
-            <div>
-                <strong>CostFlow</strong>
-                <span>Ambiente de demonstração</span>
-            </div>
+  <div class="app-shell">
+    {% if current_user %}
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">C</div>
+        <div>
+          <strong>CostFlow</strong>
+          <span>Cost Management</span>
         </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navegação principal">
+        <a class="nav-item {% if request.endpoint == 'main.home' %}active{% endif %}" href="{{ url_for('main.home') }}">
+          <span class="nav-icon">⌂</span><span>Home</span>
+        </a>
+        <a class="nav-item {% if request.blueprint == 'imports' %}active{% endif %}" href="{{ url_for('imports.index') }}">
+          <span class="nav-icon">⇧</span><span>Importação</span>
+        </a>
+        <span class="nav-item disabled"><span class="nav-icon">▤</span><span>Notas</span><small>em breve</small></span>
+        <span class="nav-item disabled"><span class="nav-icon">⇄</span><span>Delegação</span></span>
+        <span class="nav-item disabled"><span class="nav-icon">N</span><span>NPC</span></span>
+        <span class="nav-item disabled"><span class="nav-icon">E</span><span>EC</span></span>
+        <span class="nav-item disabled"><span class="nav-icon">✓</span><span>Aprovação</span></span>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="env-badge">{{ app_env|upper }}</div>
+        <div class="user-card">
+          <div class="avatar">{{ (current_user.name or current_user.email or 'U')[0]|upper }}</div>
+          <div class="user-meta">
+            <strong>{{ current_user.name }}</strong>
+            <span>{{ current_user.email }}</span>
+          </div>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-button" type="submit" title="Sair">↗</button>
+          </form>
+        </div>
+      </div>
     </aside>
+    {% endif %}
 
-    <main class="page-shell">
+    <main class="main-content {% if not current_user %}auth-content{% endif %}">
+      {% if current_user %}
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="topbar-title">{% block topbar_title %}Visão geral{% endblock %}</div>
+        <div class="topbar-user">{{ current_user.name }}</div>
+      </header>
+      {% endif %}
+
+      <div class="page-wrap {% if not current_user %}auth-page-wrap{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
+      </div>
     </main>
-
-    <script src="{{ url_for('static', filename='js/import.js') }}"></script>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

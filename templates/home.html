@@ -1,33 +1,62 @@
 {% extends "base.html" %}
-{% block title %}Visão Geral · CostFlow{% endblock %}
+{% block title %}Home · CostFlow{% endblock %}
+{% block topbar_title %}Home{% endblock %}
 {% block content %}
-<div class="page-header">
-    <div>
-        <span class="eyebrow">COST MANAGEMENT</span>
-        <h1>Visão Geral</h1>
-        <p>Acompanhamento geral do fluxo de custos.</p>
-    </div>
-    <a class="button button-primary" href="{{ url_for('imports.new_import') }}">Nova importação <span>→</span></a>
-</div>
+<section class="page-heading home-heading">
+  <div>
+    <div class="eyebrow">OPERAÇÃO DE CUSTOS</div>
+    <h1>Bom dia, {{ current_user.name.split(' ')[0] }}.</h1>
+    <p>Uma visão simples do que precisa de atenção no CostFlow.</p>
+  </div>
+  <a href="{{ url_for('imports.index') }}" class="primary-button">Nova importação →</a>
+</section>
 
-<div class="metric-grid">
-    <div class="metric-card"><span>Notas Ativas</span><strong>128</strong><small>Fluxo em andamento</small></div>
-    <div class="metric-card"><span>Aguardando Delegação</span><strong>34</strong><small>Necessitam direcionamento</small></div>
-    <div class="metric-card"><span>Aguardando Aprovação</span><strong>18</strong><small>Capacity / alçadas</small></div>
-    <div class="metric-card"><span>Próximas do Vencimento</span><strong>12</strong><small>Até os próximos 5 dias</small></div>
+{% if not dashboard.data_connected %}
+<div class="setup-banner">
+  <div class="setup-icon">↗</div>
+  <div>
+    <strong>Base de dados ainda não conectada</strong>
+    <span>A Home já está preparada. Os indicadores serão alimentados pelo Databricks sem alterar esta página.</span>
+  </div>
+  <a href="{{ url_for('imports.index') }}">Validar arquivo</a>
 </div>
+{% endif %}
 
-<section class="panel">
-    <div class="panel-heading"><div><span class="eyebrow">OPERAÇÃO</span><h2>Notas recentes</h2></div><a class="text-link" href="#">Ver todas →</a></div>
-    <div class="table-wrap">
-        <table>
-            <thead><tr><th>Nota</th><th>Terminal</th><th>Valor</th><th>Estágio</th><th>Vencimento</th></tr></thead>
-            <tbody>
-            {% for note in recent_notes %}
-                <tr><td><strong>{{ note.invoice }}</strong></td><td>{{ note.terminal }}</td><td>{{ note.amount }}</td><td><span class="badge neutral">{{ note.stage }}</span></td><td>{{ note.due }}</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+<section class="stat-grid">
+  {% for item in dashboard.stats %}
+  <article class="stat-card">
+    <span>{{ item.label }}</span>
+    <strong>{{ item.value }}</strong>
+    <small>{{ item.helper }}</small>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="content-grid">
+  <article class="panel stage-panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">FLUXO</span><h2>Saúde das notas</h2></div>
+      <span class="subtle-badge">Aguardando dados</span>
     </div>
+    <div class="stage-list">
+      {% for stage in dashboard.stages %}
+      <div class="stage-row">
+        <div class="stage-number">{{ "%02d"|format(loop.index) }}</div>
+        <div class="stage-name">{{ stage.label }}</div>
+        <div class="stage-track"><span style="width:0%"></span></div>
+        <div class="stage-value">{{ stage.value }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel action-panel">
+    <div class="panel-heading"><div><span class="eyebrow">PRÓXIMO PASSO</span><h2>Comece pela entrada</h2></div></div>
+    <p>O módulo de importação valida CSV/XLSX, mostra qualidade dos dados e já está isolado da camada de persistência.</p>
+    <div class="architecture-mini">
+      <span>Arquivo</span><i>→</i><span>Validação</span><i>→</i><span class="future">Databricks</span>
+    </div>
+    <a href="{{ url_for('imports.index') }}" class="secondary-button">Abrir importação</a>
+  </article>
 </section>
 {% endblock %}
