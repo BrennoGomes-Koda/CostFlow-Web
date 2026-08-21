@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ item.id }} · CostFlow{% endblock %}
+{% block content %}
+<div class="narrow-page">
+    <div class="breadcrumb"><a href="{{ url_for('imports.index') }}">Importações</a><span>›</span><span>{{ item.id }}</span></div>
+    <div class="page-header"><div><span class="eyebrow">DETALHE DO LOTE</span><h1>{{ item.id }}</h1><p>{{ item.file }} · {{ item.terminal }}</p></div><span class="badge {% if item.status == 'Concluído' %}success{% else %}warning{% endif %}">{{ item.status }}</span></div>
+
+    <div class="metric-grid detail-metrics"><div class="metric-card"><span>Registros</span><strong>{{ item.records }}</strong><small>Total recebido</small></div><div class="metric-card"><span>Válidos</span><strong>{{ item.valid }}</strong><small>Podem seguir</small></div><div class="metric-card"><span>Alertas</span><strong>{{ item.warnings }}</strong><small>Revisão recomendada</small></div><div class="metric-card"><span>Erros</span><strong>{{ item.errors }}</strong><small>Bloqueiam registros</small></div></div>
+
+    <div class="detail-grid">
+        <section class="panel"><span class="eyebrow">INFORMAÇÕES</span><h2>Dados da importação</h2><div class="detail-list"><div><span>Arquivo</span><strong>{{ item.file }}</strong></div><div><span>Terminal</span><strong>{{ item.terminal }}</strong></div><div><span>Importado em</span><strong>{{ item.date }}</strong></div><div><span>Origem</span><strong>{{ item.owner }}</strong></div></div></section>
+        <section class="panel"><span class="eyebrow">FLUXO</span><h2>Próximo passo</h2><div class="next-step"><span>→</span><div><strong>Revisar pendências da carga</strong><p>Os registros válidos podem avançar; erros permanecem retidos no lote para correção.</p></div></div><a class="button button-primary full-button" href="#">Abrir pendências</a></section>
+    </div>
+</div>
+{% endblock %}

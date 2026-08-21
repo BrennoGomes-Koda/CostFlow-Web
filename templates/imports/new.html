@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Nova importação · CostFlow{% endblock %}
+{% block content %}
+<div class="narrow-page">
+    <div class="breadcrumb"><a href="{{ url_for('imports.index') }}">Importações</a><span>›</span><span>Nova importação</span></div>
+
+    <div class="page-header compact">
+        <div>
+            <span class="eyebrow">NOVO LOTE</span>
+            <h1>Importar custos</h1>
+            <p>Adicione o arquivo e informe o contexto necessário para validar a carga.</p>
+        </div>
+    </div>
+
+    <div class="stepper">
+        <div class="step active"><span>1</span><div><strong>Arquivo e contexto</strong><small>Informações da carga</small></div></div>
+        <div class="step-line"></div>
+        <div class="step"><span>2</span><div><strong>Revisão</strong><small>Preview e validações</small></div></div>
+        <div class="step-line"></div>
+        <div class="step"><span>3</span><div><strong>Concluir</strong><small>Criar lote</small></div></div>
+    </div>
+
+    {% if error %}<div class="alert error"><strong>Não foi possível continuar.</strong><span>{{ error }}</span></div>{% endif %}
+
+    <form class="import-layout" action="{{ url_for('imports.prepare') }}" method="post" enctype="multipart/form-data">
+        <section class="panel upload-panel">
+            <div class="section-title"><div><span class="eyebrow">01</span><h2>Arquivo de custos</h2></div><span class="support-text">XLSX ou CSV · até 15 MB</span></div>
+
+            <label class="drop-zone" id="drop-zone">
+                <input id="file-input" name="arquivo" type="file" accept=".xlsx,.csv" hidden>
+                <div class="upload-symbol">⇧</div>
+                <strong id="drop-title">Arraste o arquivo aqui</strong>
+                <p id="drop-subtitle">ou clique para selecionar no computador</p>
+                <span class="button button-secondary button-small">Selecionar arquivo</span>
+            </label>
+
+            <div class="selected-file hidden" id="selected-file">
+                <div class="file-icon large">X</div>
+                <div class="selected-file-info"><strong id="selected-file-name"></strong><span id="selected-file-size"></span></div>
+                <button class="icon-button" type="button" id="remove-file">×</button>
+            </div>
+        </section>
+
+        <section class="panel context-panel">
+            <div class="section-title"><div><span class="eyebrow">02</span><h2>Contexto da importação</h2></div></div>
+            <div class="form-grid">
+                <label class="field"><span>Terminal <b>*</b></span><select name="terminal" required><option value="">Selecione o terminal</option>{% for terminal in ['Itapoá','DP World','Portonave','BTP','Santos Brasil','TVV','Suape','Salvador','Chibatão'] %}<option value="{{ terminal }}" {% if form and form.terminal == terminal %}selected{% endif %}>{{ terminal }}</option>{% endfor %}</select></label>
+                <label class="field"><span>Competência <b>*</b></span><input type="month" name="competencia" value="{{ form.competencia if form else '2026-08' }}" required></label>
+                <label class="field"><span>Origem dos dados <b>*</b></span><select name="origem" required><option value="">Selecione</option>{% for source in ['Relatório do terminal','Planilha operacional','Ajuste manual','Reprocessamento'] %}<option value="{{ source }}" {% if form and form.origem == source %}selected{% endif %}>{{ source }}</option>{% endfor %}</select></label>
+                <label class="field full"><span>Observação do lote <i>opcional</i></span><textarea name="observacao" rows="4" placeholder="Ex.: fechamento da primeira quinzena, reprocessamento solicitado pelo terminal...">{{ form.observacao if form else '' }}</textarea></label>
+            </div>
+        </section>
+
+        <aside class="side-summary">
+            <div class="summary-card">
+                <span class="eyebrow">O QUE ACONTECE DEPOIS</span>
+                <h3>Antes de criar custos, revisamos a carga.</h3>
+                <ol class="mini-steps">
+                    <li><span>1</span><div><strong>Leitura</strong><small>Identificamos colunas e registros.</small></div></li>
+                    <li><span>2</span><div><strong>Validação</strong><small>Destacamos campos ausentes e inconsistências.</small></div></li>
+                    <li><span>3</span><div><strong>Confirmação</strong><small>Você decide se o lote pode seguir.</small></div></li>
+                </ol>
+            </div>
+        </aside>
+
+        <div class="form-actions">
+            <a class="button button-ghost" href="{{ url_for('imports.index') }}">Cancelar</a>
+            <button class="button button-primary" type="submit">Continuar para revisão <span>→</span></button>
+        </div>
+    </form>
+</div>
+{% endblock %}

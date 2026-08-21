@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Importação criada · CostFlow{% endblock %}
+{% block content %}
+<div class="success-page">
+    <div class="success-mark">✓</div><span class="eyebrow">LOTE CRIADO</span><h1>Importação registrada com sucesso</h1><p>O arquivo foi validado e agora está pronto para seguir para o processamento de custos.</p>
+    <div class="success-card"><div><span>Lote</span><strong>{{ item.import_id }}</strong></div><div><span>Arquivo</span><strong>{{ item.filename }}</strong></div><div><span>Terminal</span><strong>{{ item.terminal }}</strong></div><div><span>Registros</span><strong>{{ item.total_rows }}</strong></div><div><span>Status</span><strong>{{ item.status }}</strong></div></div>
+    <div class="success-actions"><a class="button button-secondary" href="{{ url_for('imports.index') }}">Ver importações</a><a class="button button-primary" href="{{ url_for('imports.new_import') }}">Nova importação <span>→</span></a></div>
+</div>
+{% endblock %}

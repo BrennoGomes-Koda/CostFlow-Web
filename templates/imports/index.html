@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Importações · CostFlow{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">ENTRADA DE DADOS</span>
+        <h1>Importações</h1>
+        <p>Controle os arquivos recebidos antes de enviar os custos para o fluxo.</p>
+    </div>
+    <a class="button button-primary" href="{{ url_for('imports.new_import') }}">+ Nova importação</a>
+</div>
+
+<div class="metric-grid">
+    <div class="metric-card"><span>Importações hoje</span><strong>{{ summary.today }}</strong><small>Arquivos recebidos</small></div>
+    <div class="metric-card"><span>Registros processados</span><strong>{{ '{:,}'.format(summary.records).replace(',', '.') }}</strong><small>Custos identificados</small></div>
+    <div class="metric-card"><span>Com pendências</span><strong>{{ summary.pending }}</strong><small>Requerem revisão</small></div>
+    <div class="metric-card"><span>Erros encontrados</span><strong>{{ summary.errors }}</strong><small>Não avançaram</small></div>
+</div>
+
+<section class="panel">
+    <div class="panel-heading">
+        <div><span class="eyebrow">HISTÓRICO</span><h2>Últimas importações</h2></div>
+        <div class="search-box">⌕ <input type="text" placeholder="Buscar arquivo, lote ou terminal"></div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Lote</th><th>Arquivo</th><th>Terminal</th><th>Registros</th><th>Validação</th><th>Status</th><th>Importado em</th><th></th></tr></thead>
+            <tbody>
+            {% for item in imports %}
+                <tr>
+                    <td><strong>{{ item.id }}</strong></td>
+                    <td><div class="file-cell"><span class="file-icon">X</span><div><strong>{{ item.file }}</strong><small>{{ item.owner }}</small></div></div></td>
+                    <td>{{ item.terminal }}</td>
+                    <td>{{ item.records }}</td>
+                    <td><div class="validation-mini"><span>{{ item.valid }} válidos</span>{% if item.errors %}<span class="danger-text">{{ item.errors }} erros</span>{% elif item.warnings %}<span>{{ item.warnings }} alertas</span>{% else %}<span>Sem pendências</span>{% endif %}</div></td>
+                    <td><span class="badge {% if item.status == 'Concluído' %}success{% else %}warning{% endif %}">{{ item.status }}</span></td>
+                    <td>{{ item.date }}</td>
+                    <td><a class="round-link" href="{{ url_for('imports.detail', import_id=item.id) }}">→</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
