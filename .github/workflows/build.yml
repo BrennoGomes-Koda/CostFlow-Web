@@ -1,0 +1,42 @@
+name: Build and Push CostFlow
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+concurrency:
+  group: costflow-mdp-dev
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Harbor
+        uses: docker/login-action@v3
+        with:
+          registry: harbor.maersk.io
+          username: ${{ secrets.HARBOR_USER }}
+          password: ${{ secrets.HARBOR_PASSWORD }}
+
+      - name: Build and push CostFlow image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.mdp
+          platforms: linux/amd64
+          push: true
+          tags: |
+            harbor.maersk.io/cecostflow/costflow-web:dev-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
